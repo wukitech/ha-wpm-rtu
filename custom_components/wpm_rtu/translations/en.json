@@ -1,0 +1,106 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WPM RTU",
+        "description": "Connect to the RS485 gateway of the heat pump manager. This integration only reads.",
+        "data": {
+          "host": "Gateway host",
+          "port": "Port",
+          "unit": "Modbus address",
+          "transport": "Transport"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The gateway is unreachable.",
+      "no_response": "The gateway answered, but the heat pump did not. Check baud rate, address and A/B.",
+      "invalid_response": "The answer was not a valid Modbus frame for this transport."
+    },
+    "abort": {
+      "already_configured": "This gateway and address are already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "tcp": "Modbus TCP",
+        "rtuovertcp": "Modbus RTU over TCP"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "outdoor_temperature": { "name": "Outdoor temperature" },
+      "return_temperature": { "name": "Return temperature" },
+      "hot_water_temperature": { "name": "Hot water temperature" },
+      "flow_temperature": { "name": "Flow temperature" },
+      "heat_source_outlet_temperature": { "name": "Heat source outlet" },
+      "hot_water_setpoint_active": { "name": "Active hot water setpoint" },
+      "hot_water_setpoint": { "name": "Hot water setpoint" },
+      "runtime_compressor": { "name": "Compressor runtime" },
+      "runtime_second_heat_generator": { "name": "Second heat generator runtime" },
+      "runtime_heating_pump": { "name": "Heating pump runtime" },
+      "runtime_flange_heater": { "name": "Flange heater runtime" },
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Off",
+          "heating": "Heating",
+          "pool": "Pool",
+          "hot_water": "Hot water",
+          "cooling": "Cooling",
+          "defrost": "Defrost",
+          "flow_monitoring": "Flow monitoring",
+          "mode_change_delay": "Mode change delay",
+          "locked": "Locked",
+          "other": "Other"
+        }
+      },
+      "lock": {
+        "name": "Lock",
+        "state": {
+          "none": "None",
+          "other": "Other"
+        }
+      },
+      "fault": {
+        "name": "Fault",
+        "state": {
+          "none": "None",
+          "other": "Other"
+        }
+      },
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "summer": "Summer",
+          "auto": "Auto",
+          "holiday": "Holiday",
+          "party": "Party",
+          "second_heat_generator": "Second heat generator",
+          "cooling": "Cooling",
+          "other": "Other"
+        }
+      }
+    },
+    "binary_sensor": {
+      "compressor": { "name": "Compressor" },
+      "fan": { "name": "Fan" },
+      "second_heat_generator": { "name": "Second heat generator" },
+      "heating_pump": { "name": "Heating pump" },
+      "flange_heater": { "name": "Flange heater" },
+      "lock_active": { "name": "Lock active" },
+      "fault_active": { "name": "Fault active" }
+    }
+  }
+}

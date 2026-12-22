@@ -1,0 +1,106 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WPM RTU",
+        "description": "Verbindung zum RS485-Gateway des Wärmepumpenmanagers. Diese Integration liest nur.",
+        "data": {
+          "host": "Gateway-Host",
+          "port": "Port",
+          "unit": "Modbus-Adresse",
+          "transport": "Transport"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Das Gateway ist nicht erreichbar.",
+      "no_response": "Das Gateway antwortet, die Wärmepumpe nicht. Baudrate, Adresse und A/B prüfen.",
+      "invalid_response": "Die Antwort war kein gültiger Modbus-Rahmen für diesen Transport."
+    },
+    "abort": {
+      "already_configured": "Dieses Gateway und diese Adresse sind bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "tcp": "Modbus TCP",
+        "rtuovertcp": "Modbus RTU über TCP"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "outdoor_temperature": { "name": "Außentemperatur" },
+      "return_temperature": { "name": "Rücklauf" },
+      "hot_water_temperature": { "name": "Warmwasser" },
+      "flow_temperature": { "name": "Vorlauf" },
+      "heat_source_outlet_temperature": { "name": "Wärmequellenaustritt" },
+      "hot_water_setpoint_active": { "name": "Warmwasser Soll aktiv" },
+      "hot_water_setpoint": { "name": "Warmwasser Solltemperatur" },
+      "runtime_compressor": { "name": "Laufzeit Verdichter" },
+      "runtime_second_heat_generator": { "name": "Laufzeit 2. Wärmeerzeuger" },
+      "runtime_heating_pump": { "name": "Laufzeit Heizungspumpe" },
+      "runtime_flange_heater": { "name": "Laufzeit Flanschheizung" },
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Aus",
+          "heating": "Heizen",
+          "pool": "Schwimmbad",
+          "hot_water": "Warmwasser",
+          "cooling": "Kühlen",
+          "defrost": "Abtauen",
+          "flow_monitoring": "Durchflussüberwachung",
+          "mode_change_delay": "Verzögerung Betriebsmodus",
+          "locked": "Sperre",
+          "other": "Sonstige"
+        }
+      },
+      "lock": {
+        "name": "Sperre",
+        "state": {
+          "none": "Keine",
+          "other": "Sonstige"
+        }
+      },
+      "fault": {
+        "name": "Störung",
+        "state": {
+          "none": "Keine",
+          "other": "Sonstige"
+        }
+      },
+      "operating_mode": {
+        "name": "Betriebsmodus",
+        "state": {
+          "summer": "Sommer",
+          "auto": "Auto",
+          "holiday": "Urlaub",
+          "party": "Party",
+          "second_heat_generator": "2. Wärmeerzeuger",
+          "cooling": "Kühlen",
+          "other": "Sonstige"
+        }
+      }
+    },
+    "binary_sensor": {
+      "compressor": { "name": "Verdichter" },
+      "fan": { "name": "Ventilator" },
+      "second_heat_generator": { "name": "2. Wärmeerzeuger" },
+      "heating_pump": { "name": "Heizungspumpe" },
+      "flange_heater": { "name": "Flanschheizung" },
+      "lock_active": { "name": "Sperre aktiv" },
+      "fault_active": { "name": "Störung aktiv" }
+    }
+  }
+}
