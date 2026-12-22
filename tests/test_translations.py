@@ -1,0 +1,52 @@
+"""Enum states must have a translation in every shipped language."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPONENT = ROOT / "custom_components" / "wpm_rtu"
+sys.path.insert(0, str(COMPONENT))
+
+from registers import (  # noqa: E402
+    FAULT_CODES,
+    LOCK_CODES,
+    OPERATING_MODES,
+    STATUS_CODES,
+)
+
+TABLES = {
+    "status": STATUS_CODES,
+    "lock": LOCK_CODES,
+    "fault": FAULT_CODES,
+    "operating_mode": OPERATING_MODES,
+}
+
+
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_english_matches_strings() -> None:
+    assert _load(COMPONENT / "translations" / "en.json") == _load(
+        COMPONENT / "strings.json"
+    )
+
+
+def test_enum_states_are_translated() -> None:
+    files = (
+        COMPONENT / "strings.json",
+        COMPONENT / "translations" / "en.json",
+        COMPONENT / "translations" / "de.json",
+    )
+    for path in files:
+        sensors = _load(path)["entity"]["sensor"]
+        for key, table in TABLES.items():
+            expected = set(table.values()) | {"other"}
+            translated = set(sensors[key]["state"])
+            missing = expected - translated
+            extra = translated - expected
+            assert not missing, f"{path.name} {key} missing {sorted(missing)}"
+            assert not extra, f"{path.name} {key} extra {sorted(extra)}"

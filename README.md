@@ -40,17 +40,19 @@ At the WPM: network menu, protocol **Modbus RTU** or **Modbus extended**, addres
 
 ## Installation
 
+Repository: <https://github.com/wukitech/ha-wpm-rtu>
+
 Requires Home Assistant **2025.3** or newer.
 
 ### Marketplace (Home Assistant 2026.11 and newer)
 
 1. Settings → Marketplace → **Add from link**
-2. Enter the GitHub repository of this project
+2. Enter `https://github.com/wukitech/ha-wpm-rtu`
 3. Download **WPM RTU** and restart if asked
 
 ### HACS (Home Assistant 2026.10 and older)
 
-1. HACS → Custom repositories → this GitHub URL, category Integration
+1. HACS → Custom repositories → `https://github.com/wukitech/ha-wpm-rtu`, category Integration
 2. Download **WPM RTU**
 3. Restart Home Assistant
 
