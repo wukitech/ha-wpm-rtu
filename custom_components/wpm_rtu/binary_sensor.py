@@ -6,6 +6,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
 )
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -32,6 +33,7 @@ async def async_setup_entry(
     ]
     entities.append(WpmProblemSensor(coordinator, "lock_active", "lock"))
     entities.append(WpmProblemSensor(coordinator, "fault_active", "fault"))
+    entities.append(WpmConnectionSensor(coordinator))
     async_add_entities(entities)
 
 
@@ -71,3 +73,20 @@ class WpmProblemSensor(WpmEntity, BinarySensorEntity):
     @property
     def available(self) -> bool:
         return super().available and self.is_on is not None
+
+
+class WpmConnectionSensor(WpmEntity, BinarySensorEntity):
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "connection")
+        self._attr_translation_key = "connection"
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.coordinator.last_update_success)
+
+    @property
+    def available(self) -> bool:
+        return True

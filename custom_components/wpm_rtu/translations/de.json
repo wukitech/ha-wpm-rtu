@@ -140,7 +140,9 @@
           "cooling": "Kühlen",
           "other": "Sonstige"
         }
-      }
+      },
+      "last_error": { "name": "Letzter Fehler" },
+      "timeouts": { "name": "Timeouts seit Start" }
     },
     "binary_sensor": {
       "compressor": { "name": "Verdichter" },
@@ -149,7 +151,8 @@
       "heating_pump": { "name": "Heizungspumpe" },
       "flange_heater": { "name": "Flanschheizung" },
       "lock_active": { "name": "Sperre aktiv" },
-      "fault_active": { "name": "Störung aktiv" }
+      "fault_active": { "name": "Störung aktiv" },
+      "connection": { "name": "Verbindung" }
     }
   }
 }

@@ -50,3 +50,18 @@ def test_enum_states_are_translated() -> None:
             extra = translated - expected
             assert not missing, f"{path.name} {key} missing {sorted(missing)}"
             assert not extra, f"{path.name} {key} extra {sorted(extra)}"
+
+
+def test_diagnostic_entities_are_translated() -> None:
+    files = (
+        COMPONENT / "strings.json",
+        COMPONENT / "translations" / "en.json",
+        COMPONENT / "translations" / "de.json",
+    )
+    for path in files:
+        data = _load(path)
+        sensors = data["entity"]["sensor"]
+        binary_sensors = data["entity"]["binary_sensor"]
+        assert sensors["last_error"]["name"]
+        assert sensors["timeouts"]["name"]
+        assert binary_sensors["connection"]["name"]

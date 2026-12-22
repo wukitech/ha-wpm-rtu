@@ -57,6 +57,8 @@ async def async_setup_entry(
     ]
     entities.extend(WpmRuntimeSensor(coordinator, key) for key in RUNTIMES)
     entities.extend(WpmCodeSensor(coordinator, key) for key in CODE_SENSORS)
+    entities.append(WpmLastErrorSensor(coordinator))
+    entities.append(WpmTimeoutSensor(coordinator))
     async_add_entities(entities)
 
 
@@ -139,3 +141,36 @@ class WpmCodeSensor(WpmEntity, SensorEntity):
     @property
     def available(self) -> bool:
         return super().available and self.native_value is not None
+
+
+class WpmLastErrorSensor(WpmEntity, SensorEntity):
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "last_error")
+        self._attr_translation_key = "last_error"
+
+    @property
+    def native_value(self) -> str:
+        return self.coordinator.last_error or "none"
+
+    @property
+    def available(self) -> bool:
+        return True
+
+
+class WpmTimeoutSensor(WpmEntity, SensorEntity):
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "timeouts")
+        self._attr_translation_key = "timeouts"
+
+    @property
+    def native_value(self) -> int:
+        return int(self.coordinator.client.stats.get("timeouts", 0))
+
+    @property
+    def available(self) -> bool:
+        return True

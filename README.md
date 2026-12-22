@@ -4,7 +4,8 @@ Home Assistant integration for heat pumps with a **Dimplex WPM** manager, a
 **Carel PCOS004850** RS485 card, and an RS485-to-Ethernet gateway.
 
 The integration is local and **read-only**. It creates one device with
-temperatures, status, operating mode, outputs and runtime hours.
+temperatures, status, operating mode, outputs, runtime hours and communication
+diagnostics.
 
 This is an unofficial community project. It is not affiliated with Dimplex,
 Buderus or any OEM that uses the WPM.
@@ -24,19 +25,42 @@ values. This integration reads holding registers and coils.
 
 Compare every value with the WPM display once after setup.
 
-## Hardware
+## Wiring
 
-- Carel **PCOS004850** in the WPM BMS slot. Do not use J11 / pLAN.
-- Card imprint: **1 GND · 2 +/A · 3 −/B**
-- RS485 gateway, for example Waveshare **RS485 TO ETH (B)** as Modbus TCP on port 502
-- Transparent converters without Modbus TCP need transport **Modbus RTU over TCP**
+1. Power the heat pump down before opening the manager.
+2. Fit the Carel **PCOS004850** in the WPM **BMS** slot. Do not use **J11 / pLAN**.
+3. Wire the RS485 pair from the card imprint:
+   - **1 GND**
+   - **2 +/A**
+   - **3 −/B**
+4. Connect the other end to the gateway terminals **A**, **B** and **GND**.
+   If the bus stays silent, swap A and B once.
+5. Keep only one master on a simple gateway. Pause other pollers while you test.
 
-Serial settings belong on the gateway and must match the WPM. The tested plant
-runs with the values configured on that gateway. Dimplex documentation for
-software before L23 often names 8N1; some installations use 19200 8N2. Use the
-setting that already answers on your bus.
+At the WPM, open the network menu and set protocol **Modbus RTU** or
+**Modbus extended**, address **1**. The serial settings on the gateway must
+match the controller.
 
-At the WPM: network menu, protocol **Modbus RTU** or **Modbus extended**, address 1.
+## Waveshare RS485 TO ETH (B)
+
+Use the gateway as a Modbus TCP server. Configure it with VirCom or the
+device web page:
+
+1. Give the gateway a fixed IP address on the same network as Home Assistant.
+2. Set **Work Mode** to **TCP Server**.
+3. Set **Transfer Protocol** to **Modbus TCP** (Modbus TCP to RTU).
+   The listening port then becomes **502**.
+4. Set baud rate, data bits, parity and stop bits to the values that already
+   answer on the WPM bus.
+5. Save and restart the gateway.
+
+Home Assistant then connects to that IP on port 502 with transport
+**Modbus TCP**.
+
+Dimplex documentation for software before L23 often names **8N1**. Some
+installations use **19200 8N2**. Use the setting that already answers.
+A transparent converter without Modbus TCP needs transport
+**Modbus RTU over TCP** instead.
 
 ## Installation
 
@@ -48,7 +72,8 @@ Requires Home Assistant **2025.3** or newer.
 
 1. Settings → Marketplace → **Add from link**
 2. Enter `https://github.com/wukitech/ha-wpm-rtu`
-3. Download **WPM RTU** and restart if asked
+3. Download **WPM RTU**
+4. Restart Home Assistant
 
 ### HACS (Home Assistant 2026.10 and older)
 
@@ -58,7 +83,8 @@ Requires Home Assistant **2025.3** or newer.
 
 ### Manual
 
-Copy `custom_components/wpm_rtu` to `/config/custom_components/` and restart.
+1. Copy `custom_components/wpm_rtu` to `/config/custom_components/wpm_rtu`
+2. Restart Home Assistant
 
 ## Setup
 
@@ -76,20 +102,42 @@ no heat-pump answer usually means baud rate, address or swapped A/B.
 
 Only one poller should talk to a simple gateway at a time.
 
-## Entities
+## Registers
 
-| Entity | Register / coil |
-| --- | --- |
-| Outdoor, return, flow, heat source outlet | 1, 2, 5, 7 (0.1 °C) |
-| Hot water temperature | 3, bottom tank sensor (0.1 °C) |
-| Active hot water setpoint | 58 (0.1 °C) |
-| Hot water setpoint | 174 (°C) |
-| Status, lock, fault | 103, 104, 105 |
-| Operating mode | 142: summer, auto, holiday, party, second heat generator, cooling |
-| Compressor, fan, second heat generator, heating pump, flange heater | coils 41, 43, 44, 45, 50 |
-| Runtime hours | 72, 75, 76, 78 |
+Holding registers, function 03. Temperatures are signed and scaled by 0.1.
+
+| Address | Entity | Scale | Unit | Meaning |
+| --- | --- | --- | --- | --- |
+| 1 | Outdoor temperature | 0.1 | °C | Outdoor sensor R1 |
+| 2 | Return temperature | 0.1 | °C | Return sensor R2 |
+| 3 | Hot water temperature | 0.1 | °C | Bottom tank sensor R3 |
+| 5 | Flow temperature | 0.1 | °C | Flow sensor R9 |
+| 7 | Heat source outlet | 0.1 | °C | Heat source outlet R6 |
+| 58 | Active hot water setpoint | 0.1 | °C | Currently active hot water setpoint |
+| 72 | Compressor runtime | 1 | h | Compressor operating hours |
+| 75 | Second heat generator runtime | 1 | h | Second heat generator E10 |
+| 76 | Heating pump runtime | 1 | h | Heating pump M13 |
+| 78 | Flange heater runtime | 1 | h | Flange heater E9 |
+| 103 | Status | 1 | code | Operating status |
+| 104 | Lock | 1 | code | Lock reason, 0 = none |
+| 105 | Fault | 1 | code | Fault code, 0 = none |
+| 142 | Operating mode | 1 | code | 0 summer, 1 auto, 2 holiday, 3 party, 4 second heat generator, 5 cooling |
+| 174 | Hot water setpoint | 1 | °C | Configured hot water setpoint |
+
+Coils, function 01:
+
+| Address | Entity | Meaning |
+| --- | --- | --- |
+| 41 | Compressor | Compressor running |
+| 43 | Fan | Fan running |
+| 44 | Second heat generator | Second heat generator E10 |
+| 45 | Heating pump | Heating pump M13 |
+| 50 | Flange heater | Flange heater E9 |
 
 Hot water is the lower tank sensor. Upper tank temperature is not measured here.
+
+The integration also creates diagnostic entities for the gateway connection,
+the last communication error and the timeout count since the last start.
 
 ## Check with tools/probe.py
 

@@ -140,7 +140,9 @@
           "cooling": "Cooling",
           "other": "Other"
         }
-      }
+      },
+      "last_error": { "name": "Last error" },
+      "timeouts": { "name": "Timeouts since start" }
     },
     "binary_sensor": {
       "compressor": { "name": "Compressor" },
@@ -149,7 +151,8 @@
       "heating_pump": { "name": "Heating pump" },
       "flange_heater": { "name": "Flange heater" },
       "lock_active": { "name": "Lock active" },
-      "fault_active": { "name": "Fault active" }
+      "fault_active": { "name": "Fault active" },
+      "connection": { "name": "Connection" }
     }
   }
 }
