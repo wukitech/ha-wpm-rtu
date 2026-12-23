@@ -110,6 +110,7 @@ Holding registers, function 03. Temperatures are signed and scaled by 0.1.
 | --- | --- | --- | --- | --- |
 | 1 | Outdoor temperature | 0.1 | °C | Outdoor sensor R1 |
 | 2 | Return temperature | 0.1 | °C | Return sensor R2 |
+| 53 | Return setpoint | 0.1 | °C | Calculated return setpoint of heating circuit 1 |
 | 3 | Hot water temperature | 0.1 | °C | Bottom tank sensor R3 |
 | 5 | Flow temperature | 0.1 | °C | Flow sensor R9 |
 | 7 | Heat source outlet | 0.1 | °C | Heat source outlet R6 |

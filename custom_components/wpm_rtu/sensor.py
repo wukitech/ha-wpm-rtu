@@ -24,6 +24,7 @@ from .registers import (
 TEMPERATURES = (
     "outdoor_temperature",
     "return_temperature",
+    "return_setpoint",
     "hot_water_temperature",
     "flow_temperature",
     "heat_source_outlet_temperature",

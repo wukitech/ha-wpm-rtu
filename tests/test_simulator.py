@@ -41,6 +41,8 @@ async def test_holding_temperatures_and_mode(tcp_port: int) -> None:
     try:
         raw = (await client.read_holding_registers(1, 1))[0]
         assert REGISTERS_BY_KEY["outdoor_temperature"].decode(raw) == 6.9
+        return_setpoint = (await client.read_holding_registers(53, 1))[0]
+        assert REGISTERS_BY_KEY["return_setpoint"].decode(return_setpoint) == 24.8
         mode = (await client.read_holding_registers(142, 1))[0]
         assert mode == 1
         setpoint = (await client.read_holding_registers(174, 1))[0]

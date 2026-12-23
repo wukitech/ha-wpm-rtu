@@ -23,6 +23,13 @@ def test_temperature_scale() -> None:
     assert outdoor.decode(0xFF9C) == -10.0  # -100 * 0.1, int16 0xFF9C = -100
 
 
+def test_return_setpoint_is_l20_register_53() -> None:
+    setpoint = REGISTERS_BY_KEY["return_setpoint"]
+    assert setpoint.address == 53
+    assert setpoint.decode(248) == 24.8
+    assert 28 not in {item.address for item in REGISTERS_BY_KEY.values()}
+
+
 def test_hot_water_setpoint_is_whole_degrees() -> None:
     setpoint = REGISTERS_BY_KEY["hot_water_setpoint"]
     assert setpoint.address == 174

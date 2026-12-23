@@ -11,9 +11,11 @@ COMPONENT = ROOT / "custom_components" / "wpm_rtu"
 sys.path.insert(0, str(COMPONENT))
 
 from registers import (  # noqa: E402
+    COILS,
     FAULT_CODES,
     LOCK_CODES,
     OPERATING_MODES,
+    REGISTERS,
     STATUS_CODES,
 )
 
@@ -50,6 +52,22 @@ def test_enum_states_are_translated() -> None:
             extra = translated - expected
             assert not missing, f"{path.name} {key} missing {sorted(missing)}"
             assert not extra, f"{path.name} {key} extra {sorted(extra)}"
+
+
+def test_register_and_coil_keys_are_translated() -> None:
+    files = (
+        COMPONENT / "strings.json",
+        COMPONENT / "translations" / "en.json",
+        COMPONENT / "translations" / "de.json",
+    )
+    sensor_keys = {item.key for item in REGISTERS}
+    coil_keys = {item.key for item in COILS}
+    for path in files:
+        data = _load(path)
+        missing_sensors = sensor_keys - set(data["entity"]["sensor"])
+        missing_coils = coil_keys - set(data["entity"]["binary_sensor"])
+        assert not missing_sensors, f"{path.name} missing sensors {sorted(missing_sensors)}"
+        assert not missing_coils, f"{path.name} missing coils {sorted(missing_coils)}"
 
 
 def test_diagnostic_entities_are_translated() -> None:

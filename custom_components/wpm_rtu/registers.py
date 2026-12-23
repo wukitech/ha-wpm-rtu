@@ -63,6 +63,7 @@ def _temperature(key: str, address: int, description: str) -> Register:
 REGISTERS: tuple[Register, ...] = (
     _temperature("outdoor_temperature", 1, "Outdoor temperature (R1)"),
     _temperature("return_temperature", 2, "Return temperature (R2)"),
+    _temperature("return_setpoint", 53, "Return setpoint"),
     _temperature("hot_water_temperature", 3, "Hot water temperature, bottom sensor (R3)"),
     _temperature("flow_temperature", 5, "Flow temperature (R9)"),
     _temperature("heat_source_outlet_temperature", 7, "Heat source outlet (R6)"),

@@ -42,6 +42,7 @@
     "sensor": {
       "outdoor_temperature": { "name": "Outdoor temperature" },
       "return_temperature": { "name": "Return temperature" },
+      "return_setpoint": { "name": "Return setpoint" },
       "hot_water_temperature": { "name": "Hot water temperature" },
       "flow_temperature": { "name": "Flow temperature" },
       "heat_source_outlet_temperature": { "name": "Heat source outlet" },

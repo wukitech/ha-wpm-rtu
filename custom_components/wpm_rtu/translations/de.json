@@ -42,6 +42,7 @@
     "sensor": {
       "outdoor_temperature": { "name": "Außentemperatur" },
       "return_temperature": { "name": "Rücklauf" },
+      "return_setpoint": { "name": "Rücklaufsoll" },
       "hot_water_temperature": { "name": "Warmwasser" },
       "flow_temperature": { "name": "Vorlauf" },
       "heat_source_outlet_temperature": { "name": "Wärmequellenaustritt" },
