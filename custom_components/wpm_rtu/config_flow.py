@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFl
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -19,9 +20,11 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CONF_ALLOW_WRITES,
     CONF_SCAN_INTERVAL,
     CONF_TRANSPORT,
     CONF_UNIT,
+    DEFAULT_ALLOW_WRITES,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_UNIT,
@@ -110,6 +113,9 @@ class WpmRtuOptionsFlow(OptionsFlow):
         current = self.config_entry.options.get(
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
         )
+        allow_writes = self.config_entry.options.get(
+            CONF_ALLOW_WRITES, DEFAULT_ALLOW_WRITES
+        )
         schema = vol.Schema(
             {
                 vol.Required(CONF_SCAN_INTERVAL, default=current): NumberSelector(
@@ -119,7 +125,8 @@ class WpmRtuOptionsFlow(OptionsFlow):
                         step=1,
                         mode=NumberSelectorMode.BOX,
                     )
-                )
+                ),
+                vol.Required(CONF_ALLOW_WRITES, default=allow_writes): BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

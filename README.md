@@ -3,9 +3,9 @@
 Home Assistant integration for heat pumps with a **Dimplex WPM** manager, a
 **Carel PCOS004850** RS485 card, and an RS485-to-Ethernet gateway.
 
-The integration is local and **read-only**. It creates one device with
-temperatures, status, operating mode, outputs, runtime hours and communication
-diagnostics.
+The integration is local. It reads temperatures, status, operating mode,
+outputs, runtime hours and communication diagnostics. Writing the operating
+mode stays off until you enable it in the integration options.
 
 This is an unofficial community project. It is not affiliated with Dimplex,
 Buderus or any OEM that uses the WPM.
@@ -160,9 +160,13 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
+The operating-mode select writes holding register 142 with function 06.
+Leave writes off unless you need the remote. After a write, compare the mode
+with the WPM display.
+
 ## Not included
 
-- Writes (operating mode, setpoints, clock)
+- Writes of setpoints and clock
 - L23 registers 222 and 254
 - Heat-amount counters
 - Cloud, NWPM Touch, SG-Ready

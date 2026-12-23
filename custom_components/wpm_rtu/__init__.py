@@ -18,7 +18,7 @@ from .const import (
 from .coordinator import WpmCoordinator
 from .modbus import ModbusClient
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR]
 
 WpmConfigEntry = ConfigEntry[WpmCoordinator]
 

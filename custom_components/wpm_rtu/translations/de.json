@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "WPM RTU",
-        "description": "Verbindung zum RS485-Gateway des Wärmepumpenmanagers. Diese Integration liest nur.",
+        "description": "Verbindung zum RS485-Gateway des Wärmepumpenmanagers. Lesen bleibt an. Schreiben bleibt aus, bis du es erlaubst.",
         "data": {
           "host": "Gateway-Host",
           "port": "Port",
@@ -25,7 +25,8 @@
     "step": {
       "init": {
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "allow_writes": "Schreiben des Betriebsmodus erlauben"
         }
       }
     }
@@ -144,6 +145,19 @@
       },
       "last_error": { "name": "Letzter Fehler" },
       "timeouts": { "name": "Timeouts seit Start" }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Betriebsmodus setzen",
+        "state": {
+          "summer": "Sommer",
+          "auto": "Auto",
+          "holiday": "Urlaub",
+          "party": "Party",
+          "second_heat_generator": "2. Wärmeerzeuger",
+          "cooling": "Kühlen"
+        }
+      }
     },
     "binary_sensor": {
       "compressor": { "name": "Verdichter" },

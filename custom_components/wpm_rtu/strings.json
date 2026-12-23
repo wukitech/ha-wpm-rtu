@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "WPM RTU",
-        "description": "Connect to the RS485 gateway of the heat pump manager. This integration only reads.",
+        "description": "Connect to the RS485 gateway of the heat pump manager. Reads stay on. Writes stay off until you allow them.",
         "data": {
           "host": "Gateway host",
           "port": "Port",
@@ -25,7 +25,8 @@
     "step": {
       "init": {
         "data": {
-          "scan_interval": "Polling interval (seconds)"
+          "scan_interval": "Polling interval (seconds)",
+          "allow_writes": "Allow writing the operating mode"
         }
       }
     }
@@ -144,6 +145,19 @@
       },
       "last_error": { "name": "Last error" },
       "timeouts": { "name": "Timeouts since start" }
+    },
+    "select": {
+      "operating_mode": {
+        "name": "Set operating mode",
+        "state": {
+          "summer": "Summer",
+          "auto": "Auto",
+          "holiday": "Holiday",
+          "party": "Party",
+          "second_heat_generator": "Second heat generator",
+          "cooling": "Cooling"
+        }
+      }
     },
     "binary_sensor": {
       "compressor": { "name": "Compressor" },

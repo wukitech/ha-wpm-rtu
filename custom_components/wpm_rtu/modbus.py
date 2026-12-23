@@ -1,12 +1,13 @@
-"""Read-only Modbus client for a WPM behind an RS485 gateway.
+"""Modbus client for a WPM behind an RS485 gateway.
 
 Two transports share one TCP connection:
 
 * ``tcp``: Modbus TCP, for a real gateway such as Waveshare RS485 TO ETH (B).
 * ``rtuovertcp``: RTU frames with CRC, for a transparent converter.
 
-This module never writes. It has no Home Assistant imports so the tools can
-run with a plain Python interpreter.
+Reads use function 03. Writes use function 06 and stay unused until the
+integration option for writes is on. The module has no Home Assistant imports
+so the tools can run with a plain Python interpreter.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ _LOGGER = logging.getLogger(__name__)
 READ_COILS = 0x01
 READ_HOLDING_REGISTERS = 0x03
 READ_INPUT_REGISTERS = 0x04
+WRITE_SINGLE_REGISTER = 0x06
 MAX_READ_COUNT = 125
 
 TRANSPORT_RTU_OVER_TCP = "rtuovertcp"
@@ -90,6 +92,14 @@ def read_request_pdu(function: int, address: int, count: int) -> bytes:
     return struct.pack(">BHH", function, address, count)
 
 
+def write_request_pdu(address: int, value: int) -> bytes:
+    if not 0 <= address <= 0xFFFF:
+        raise ValueError(f"address {address} out of range")
+    if not 0 <= value <= 0xFFFF:
+        raise ValueError(f"value {value} out of range")
+    return struct.pack(">BHH", WRITE_SINGLE_REGISTER, address, value)
+
+
 def rtu_frame(unit: int, pdu: bytes) -> bytes:
     return with_crc(bytes([unit]) + pdu)
 
@@ -108,6 +118,10 @@ def check_response_pdu(request: bytes, response: bytes) -> bytes:
         raise ModbusExceptionResponse(function, response[1])
     if response[0] != function:
         raise ModbusFrameError(f"function {response[0]:#04x} in answer to {function:#04x}")
+    if function == WRITE_SINGLE_REGISTER:
+        if len(response) != 5 or response != request:
+            raise ModbusFrameError("write response does not echo the request")
+        return response
     count = struct.unpack(">H", request[3:5])[0]
     if function == READ_COILS:
         byte_count = (count + 7) // 8
@@ -140,6 +154,8 @@ async def read_rtu_response(reader: asyncio.StreamReader, unit: int) -> bytes:
     elif function in (READ_COILS, READ_HOLDING_REGISTERS, READ_INPUT_REGISTERS):
         length = await reader.readexactly(1)
         rest = length + await reader.readexactly(length[0] + 2)
+    elif function == WRITE_SINGLE_REGISTER:
+        rest = await reader.readexactly(6)
     else:
         raise ModbusFrameError(f"unexpected function {function:#04x}")
     frame = head + rest
@@ -215,6 +231,10 @@ class ModbusClient:
         request = read_request_pdu(READ_COILS, address, count)
         response = await self._request(request)
         return decode_coils(response, count)
+
+    async def write_holding_register(self, address: int, value: int) -> None:
+        request = write_request_pdu(address, value)
+        await self._request(request)
 
     async def close(self) -> None:
         writer, self._reader, self._writer = self._writer, None, None

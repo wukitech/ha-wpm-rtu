@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from modbus import ModbusClient, ModbusExceptionResponse  # noqa: E402
 from registers import REGISTERS_BY_KEY  # noqa: E402
+from simulator import HOLDING  # noqa: E402
 
 
 @pytest.fixture
@@ -61,4 +62,18 @@ async def test_unknown_register_is_exception(tcp_port: int) -> None:
             await client.read_holding_registers(303, 1)
         assert err.value.code == 2
     finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_write_operating_mode_echoes_and_reads_back(tcp_port: int) -> None:
+    client = ModbusClient("127.0.0.1", tcp_port, 1, "tcp", pause=0)
+    previous = HOLDING[142]
+    try:
+        await client.write_holding_register(142, 1)
+        assert (await client.read_holding_registers(142, 1))[0] == 1
+        await client.write_holding_register(142, 0)
+        assert (await client.read_holding_registers(142, 1))[0] == 0
+    finally:
+        HOLDING[142] = previous
         await client.close()

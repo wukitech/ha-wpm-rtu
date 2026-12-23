@@ -57,6 +57,15 @@ def handle_pdu(pdu: bytes) -> bytes:
     if len(pdu) < 5:
         return _exception(pdu[0] if pdu else 0, 3)
     function, address, count = struct.unpack(">BHH", pdu[:5])
+    if function == 0x06:
+        if address not in (142, 174):
+            return _exception(function, 2)
+        if address == 142 and not 0 <= count <= 5:
+            return _exception(function, 3)
+        if address == 174 and not 10 <= count <= 85:
+            return _exception(function, 3)
+        HOLDING[address] = count
+        return pdu[:5]
     if function in (READ_HOLDING_REGISTERS, READ_INPUT_REGISTERS):
         values: list[int] = []
         for offset in range(count):

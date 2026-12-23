@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .modbus import ModbusClient, ModbusError, ModbusExceptionResponse
-from .registers import COILS, REGISTERS, blocks
+from .registers import COILS, OPERATING_MODES, REGISTERS, blocks
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,6 +116,16 @@ class WpmCoordinator(DataUpdateCoordinator[WpmData]):
         for address in addresses:
             values[address] = block[address - start]
         return values
+
+    async def async_write_operating_mode(self, option: str) -> None:
+        codes = {name: code for code, name in OPERATING_MODES.items()}
+        if option not in codes:
+            raise ValueError(f"unknown operating mode {option}")
+        await self.client.write_holding_register(142, codes[option])
+        raw = (await self.client.read_holding_registers(142, 1))[0]
+        if raw != codes[option]:
+            raise ModbusError(f"operating mode stayed {raw}, expected {codes[option]}")
+        await self.async_request_refresh()
 
     def diagnostics(self) -> dict[str, Any]:
         data = self.data

@@ -7,6 +7,9 @@ DOMAIN = "wpm_rtu"
 CONF_UNIT = "unit"
 CONF_TRANSPORT = "transport"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_ALLOW_WRITES = "allow_writes"
+
+DEFAULT_ALLOW_WRITES = False
 
 DEFAULT_PORT = 502
 DEFAULT_UNIT = 1

@@ -83,3 +83,6 @@ def test_diagnostic_entities_are_translated() -> None:
         assert sensors["last_error"]["name"]
         assert sensors["timeouts"]["name"]
         assert binary_sensors["connection"]["name"]
+        select = data["entity"]["select"]["operating_mode"]
+        assert select["name"]
+        assert set(select["state"]) == set(OPERATING_MODES.values())
